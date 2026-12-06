@@ -3,7 +3,7 @@
 // ils ne donnent acces a rien.
 window.BERCAIL_CONFIG = {
   // Version affichee en bas de l'appli (a augmenter a chaque mise a jour)
-  appVersion: '1.1',
+  appVersion: '1.2',
 
   clientId: '937633150992-h39uk2bfsnnm011llmdp4j1fi3d38vcq.apps.googleusercontent.com',
   scopes: [
@@ -14,7 +14,7 @@ window.BERCAIL_CONFIG = {
 
   // Compte du club = profil admin
   adminEmail: 'sb.ctsi13@gmail.com',
-  adminFirstName: 'Pascal', // prenom affiche pour le compte du club
+  adminFirstName: 'Admin', // prenom affiche pour le compte du club
 
   // Dossier racine du Drive du club (CTSI13)
   rootFolderId: '1fBR3Ne6up0t6-3dZZOZqJC_Jhwy62ChU',
