@@ -22,6 +22,9 @@ window.BERCAIL_CONFIG = {
   wishlistId: '1MqabRl4YKV_AghNsDqulUG26RrcvfUKkvkuypGUiNPQ',
   wishlistRange: 'Suggestions!A2:E',
 
+  // Adresse du script qui enregistre les idees (vide = envoi desactive)
+  suggestScriptUrl: '',
+
   // Documents partages avec les membres
   memberDocs: [
     { label: 'Statuts', id: '1ka0ie1DjZSJ63LWbBmwDJHsGXAL6VQCN' },

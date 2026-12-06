@@ -306,15 +306,66 @@
     ]);
   }
 
+  var SEND_ERRORS = {
+    empty: 'Écris ton idée avant d’envoyer.',
+    auth: 'Ta session a expiré. Déconnecte-toi puis reconnecte-toi, et réessaie.',
+    forbidden: 'Ton compte n’a pas encore accès à la boîte à idées. Demande à Pascal de t’ajouter au groupe des membres.',
+    limit: 'Tu as déjà envoyé 5 idées cette heure-ci. Réessaie un peu plus tard.',
+    server: 'Le serveur a rencontré un problème. Réessaie dans un moment.'
+  };
+
+  function sendIdea(text) {
+    if (!session || !session.token || session.exp < Date.now()) return Promise.reject(new Error(SEND_ERRORS.auth));
+    return fetch(CFG.suggestScriptUrl, {
+      method: 'POST',
+      body: JSON.stringify({ token: session.token, text: text }) // texte brut : pas de requete preliminaire CORS
+    }).catch(function () {
+      throw new Error('Envoi impossible. Vérifie ta connexion internet et réessaie.');
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: 'server' }; });
+    }).then(function (res) {
+      if (!res.ok) throw new Error(SEND_ERRORS[res.error] || SEND_ERRORS.server);
+      return res;
+    });
+  }
+
   function ideasBlock(adminMode) {
     var listWrap = h('div', null, [loading('Chargement des idées…')]);
-    listIdeas().then(function (items) {
-      clear(listWrap);
-      if (!items.length) { listWrap.appendChild(h('p', { class: 'muted', text: 'Pas encore d’idée. Sois le premier !' })); return; }
-      var ul = h('ul', { class: 'ideas' });
-      items.forEach(function (it) { ul.appendChild(ideaItem(it)); });
-      listWrap.appendChild(ul);
-    }).catch(function (e) { clear(listWrap); listWrap.appendChild(accessMessage(e, 'à la boîte à idées')); });
+    function loadList() {
+      listIdeas().then(function (items) {
+        clear(listWrap);
+        if (!items.length) { listWrap.appendChild(h('p', { class: 'muted', text: 'Pas encore d’idée. Sois le premier !' })); return; }
+        var ul = h('ul', { class: 'ideas' });
+        items.forEach(function (it) { ul.appendChild(ideaItem(it)); });
+        listWrap.appendChild(ul);
+      }).catch(function (e) { clear(listWrap); listWrap.appendChild(accessMessage(e, 'à la boîte à idées')); });
+    }
+    loadList();
+
+    var enabled = !!CFG.suggestScriptUrl;
+    var textarea = h('textarea', { id: 'idee', rows: '3', maxlength: '500', placeholder: 'Ex. : de nouvelles claies pour le parc de départ', disabled: !enabled });
+    var sendBtn = h('button', { type: 'submit', class: 'btn', style: 'align-self:flex-end', disabled: !enabled, text: 'Envoyer' });
+    var feedback = h('div', { 'aria-live': 'polite' }, [
+      enabled ? null : h('p', { class: 'muted', style: 'margin:0', text: 'L’envoi d’idées arrive très bientôt.' })
+    ]);
+
+    function onSubmit(e) {
+      e.preventDefault();
+      var text = textarea.value.trim();
+      clear(feedback);
+      if (!text) { feedback.appendChild(notice(SEND_ERRORS.empty, true)); return; }
+      sendBtn.disabled = true; textarea.disabled = true; sendBtn.textContent = 'Envoi…';
+      sendIdea(text).then(function () {
+        textarea.value = '';
+        feedback.appendChild(notice('Merci ! Ton idée a bien été envoyée.'));
+        listWrap.replaceChildren(loading('Mise à jour de la liste…'));
+        setTimeout(loadList, 800);
+      }).catch(function (err) {
+        feedback.appendChild(notice(err.message, true));
+      }).then(function () {
+        sendBtn.disabled = false; textarea.disabled = false; sendBtn.textContent = 'Envoyer';
+      });
+    }
 
     return h('section', { class: 'card section' }, [
       h('div', { style: 'display:flex;align-items:center;gap:10px' }, [
@@ -324,11 +375,11 @@
           h('div', { class: 'muted', text: 'Un achat, une amélioration pour le club ?' })
         ])
       ]),
-      h('form', { class: 'section', onsubmit: function (e) { e.preventDefault(); } }, [
+      h('form', { class: 'section', onsubmit: onSubmit }, [
         h('label', { class: 'field-label', for: 'idee', text: 'Ton idée' }),
-        h('textarea', { id: 'idee', rows: '3', placeholder: 'Ex. : de nouvelles claies pour le parc de départ', disabled: true }),
-        h('button', { type: 'submit', class: 'btn', style: 'align-self:flex-end', disabled: true, text: 'Envoyer' }),
-        h('p', { class: 'muted', style: 'margin:0', text: 'L’envoi d’idées arrive très bientôt.' })
+        textarea,
+        sendBtn,
+        feedback
       ]),
       h('span', { class: 'label-caps', text: 'Les idées des membres' }),
       listWrap,
