@@ -1,0 +1,17 @@
+{
+  "name": "Le Bercail - CTSI 13",
+  "short_name": "Le Bercail",
+  "description": "Portail du club Chien de Troupeau et de Sport Istres",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F0E2",
+  "theme_color": "#6B4A2B",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
