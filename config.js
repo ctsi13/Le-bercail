@@ -23,7 +23,7 @@ window.BERCAIL_CONFIG = {
   wishlistRange: 'Suggestions!A2:E',
 
   // Adresse du script qui enregistre les idees (vide = envoi desactive)
-  suggestScriptUrl: '',
+  suggestScriptUrl: 'https://script.google.com/macros/s/AKfycbxNbqVmFzzlBW2my1PUGNhGRhe2k4Qd8E-X3X57hOQc1UyY-DzTbLNLKnxFv8koDTrQ/exec',
 
   // Documents partages avec les membres
   memberDocs: [
