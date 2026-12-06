@@ -402,6 +402,26 @@
     return h('a', { class: 'file', href: f.webViewLink || driveLink(f.id), target: '_blank', rel: 'noopener' }, inner);
   }
 
+
+  /* ---------- Accueil et version ---------- */
+
+  function firstName() {
+    if (isAdmin()) return CFG.adminFirstName || '';
+    return String((session && session.name) || '').trim().split(/\s+/)[0] || '';
+  }
+
+  function welcomeBlock() {
+    var name = firstName();
+    return h('section', { class: 'welcome' }, [
+      h('span', { class: 'welcome-title', text: 'Bienvenue' + (name ? ' ' + name : '') + ',' }),
+      h('span', { class: 'welcome-sub', text: 'tu es ici chez toi !' })
+    ]);
+  }
+
+  function versionFooter() {
+    return h('footer', { class: 'version', text: 'Le Bercail · version ' + CFG.appVersion });
+  }
+
   /* ---------- Ecran de connexion ---------- */
 
   function showLogin(message) {
@@ -415,6 +435,7 @@
       h('p', { style: 'margin:0;line-height:1.45', text: 'Connecte-toi avec ton compte Google pour voir les concours du club et proposer tes idées.' }),
       message ? notice(message) : null,
       btn,
+      h('p', { class: 'muted', style: 'margin:0', text: 'Version ' + CFG.appVersion }),
       h('p', { class: 'muted', style: 'margin:0', text: 'À la première connexion, Google peut afficher « Cette appli n’a pas été validée » : c’est normal, choisis « Continuer ». L’appli ne fait que lire, elle ne modifie rien.' })
     ]));
     if (!tokenClient) whenGoogleReady(function () { if (!tokenClient) initTokenClient(); btn.disabled = false; });
@@ -429,12 +450,14 @@
     var docs = h('div', { class: 'doc-links' });
     CFG.memberDocs.forEach(function (d) { docs.appendChild(h('a', { href: driveLink(d.id), target: '_blank', rel: 'noopener', text: d.label })); });
     main.replaceChildren(
+      welcomeBlock(),
       eventsBlock(true),
       ideasBlock(false),
       h('section', { class: 'section', style: 'gap:6px;padding-top:6px;border-top:1px solid #E2D3B2' }, [
         h('span', { class: 'label-caps', text: 'Documents du club' }),
         docs
-      ])
+      ]),
+      versionFooter()
     );
   }
 
@@ -500,10 +523,12 @@
     }).catch(function (e) { clear(next); next.appendChild(accessMessage(e, 'à l’agenda des concours')); });
 
     main.replaceChildren(
+      welcomeBlock(),
       searchForm('', function (q) { currentTab = 'chercher'; renderAdmin(q); }),
       h('section', { class: 'section' }, [h('h2', { text: 'À portée de main' }), chips]),
       next,
-      h('section', { class: 'section' }, [h('h2', { text: 'Derniers passages' }), recents])
+      h('section', { class: 'section' }, [h('h2', { text: 'Derniers passages' }), recents]),
+      versionFooter()
     );
   }
 
