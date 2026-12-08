@@ -3,7 +3,7 @@
 // ils ne donnent acces a rien.
 window.BERCAIL_CONFIG = {
   // Version affichee en bas de l'appli (a augmenter a chaque mise a jour)
-  appVersion: '1.2',
+  appVersion: '1.3',
 
   clientId: '937633150992-h39uk2bfsnnm011llmdp4j1fi3d38vcq.apps.googleusercontent.com',
   scopes: [

@@ -435,7 +435,7 @@
       h('p', { style: 'margin:0;line-height:1.45', text: 'Connecte-toi avec ton compte Google pour voir les concours du club et proposer tes idées.' }),
       message ? notice(message) : null,
       btn,
-      h('p', { class: 'muted', style: 'margin:0', text: 'Version ' + CFG.appVersion }),
+      h('p', { class: 'muted', style: 'margin:0' }, ['Version ' + CFG.appVersion + ' · ', h('a', { href: 'confidentialite.html', text: 'Confidentialité' })]),
       h('p', { class: 'muted', style: 'margin:0', text: 'À la première connexion, Google peut afficher « Cette appli n’a pas été validée » : c’est normal, choisis « Continuer ». L’appli ne fait que lire, elle ne modifie rien.' })
     ]));
     if (!tokenClient) whenGoogleReady(function () { if (!tokenClient) initTokenClient(); btn.disabled = false; });
